@@ -99,11 +99,25 @@ class CalculatorViewModel(
         }
     }
 
+    /**
+     * True right after a successful "=" while the expression is untouched. A digit, bracket or
+     * function then starts a new expression instead of gluing onto the old one
+     * (e.g. "2400×0.85" "=" "2" used to become "2400×0.852"). Operators keep extending it.
+     */
+    private var freshAfterEquals = false
+
     fun insert(token: String) {
+        if (freshAfterEquals && startsNewExpression(token)) {
+            setExpr("", 0)
+            _result.value = ""
+            _error.value = null
+        }
+        freshAfterEquals = false
         putAtCaret(mappedInsert(token))
     }
 
     fun backspace() {
+        freshAfterEquals = false
         val expr = expression.value
         val caretPos = caret.value
         if (caretPos <= 0) return
@@ -112,6 +126,7 @@ class CalculatorViewModel(
     }
 
     fun clear() {
+        freshAfterEquals = false
         val expr = expression.value
         if (expr.isEmpty()) {
             undoClear()
@@ -135,6 +150,7 @@ class CalculatorViewModel(
     }
 
     fun setCaret(index: Int) {
+        if (index != caret.value) freshAfterEquals = false
         savedStateHandle[KEY_CARET] = index.coerceIn(0, expression.value.length)
     }
 
@@ -165,11 +181,13 @@ class CalculatorViewModel(
                         if (expression.value == expr) {
                             _result.value = r.formatted
                             _error.value = null
+                            freshAfterEquals = true
                         }
                     }
                     is EvalResult.Err -> {
                         if (expression.value == expr) {
                             _error.value = r.message
+                            freshAfterEquals = true
                         }
                     }
                 }
@@ -195,10 +213,12 @@ class CalculatorViewModel(
     }
 
     fun insertResult(value: String) {
+        freshAfterEquals = false
         putAtCaret(value)
     }
 
     fun paste(raw: String) {
+        freshAfterEquals = false
         val chunk = clipboardInsert(raw)
         if (chunk.isEmpty()) return
         putAtCaret(chunk)
@@ -395,4 +415,10 @@ private fun clipboardNameAt(s: String, index: Int): String? {
         if (s.startsWith(name, index, ignoreCase = true)) return name
     }
     return null
+}
+
+/** Tokens that begin a new operand; after "=" they start a fresh expression. */
+internal fun startsNewExpression(token: String): Boolean {
+    val c = token.firstOrNull() ?: return false
+    return c.isDigit() || c == '.' || c == '(' || c.isLetter() || c == 'π' || c == '√'
 }

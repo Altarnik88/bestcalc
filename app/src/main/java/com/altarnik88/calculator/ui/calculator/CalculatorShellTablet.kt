@@ -55,7 +55,7 @@ fun CalculatorShellTablet(
         modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing.union(playInsets)),
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         if (settings.historyBlockEnabled) {
             HistoryLibraryRail(
@@ -82,7 +82,7 @@ fun CalculatorShellTablet(
                 .weight(1f)
                 .fillMaxHeight(),
         ) {
-            NowPlayingStage(
+            DisplayPanel(
                 angle = angle,
                 result = result,
                 expression = expression,
@@ -106,7 +106,7 @@ fun CalculatorShellTablet(
                     .weight(1f)
                     .fillMaxWidth(),
             )
-            PlayerKeypad(
+            Keypad(
                 tablet = true,
                 onInsert = onInsert,
                 onEquals = onEquals,

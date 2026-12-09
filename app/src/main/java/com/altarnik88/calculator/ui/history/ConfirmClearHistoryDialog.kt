@@ -15,12 +15,12 @@ fun ConfirmClearHistoryDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         title = { Text(stringResource(R.string.clear_history_title)) },
         text = { Text(stringResource(R.string.clear_history_body)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.clear_history_confirm))
+                Text(stringResource(R.string.clear_history_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {

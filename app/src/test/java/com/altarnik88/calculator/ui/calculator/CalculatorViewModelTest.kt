@@ -188,8 +188,7 @@ class CalculatorViewModelTest {
     fun blankExpressionKeepsEmptyResultForIdlePlaceholder() = runTest {
         val vm = createVm()
         assertEquals("", vm.result.value)
-        assertEquals("—", idleResultTitle(vm.result.value, vm.expression.value))
-        assertFalse(idleResultTitle(vm.result.value, vm.expression.value) == "0")
+        assertEquals("0", idleResultTitle(vm.result.value, vm.expression.value))
     }
 
     @Test
@@ -353,6 +352,44 @@ class CalculatorViewModelTest {
         assertTrue(vm.history.value.isEmpty())
     }
 
+    @Test
+    fun digitAfterEqualsStartsNewExpression() = runTest {
+        val vm = createVm()
+        "2400×0.85".forEach { vm.insert(it.toString()) }
+        vm.evaluateEquals()
+        assertEquals("2 040", vm.result.value.replace('\u00A0', ' ').replace('\u202F', ' '))
+        vm.insert("2")
+        assertEquals("2", vm.expression.value)
+    }
+
+    @Test
+    fun operatorAfterEqualsKeepsExtendingExpression() = runTest {
+        val vm = createVm()
+        "1+1".forEach { vm.insert(it.toString()) }
+        vm.evaluateEquals()
+        vm.insert("×")
+        vm.insert("3")
+        assertEquals("1+1×3", vm.expression.value)
+    }
+
+    @Test
+    fun functionAfterEqualsStartsNewExpression() = runTest {
+        val vm = createVm()
+        "2+2".forEach { vm.insert(it.toString()) }
+        vm.evaluateEquals()
+        vm.insert("sin(")
+        assertEquals("sin(", vm.expression.value)
+    }
+
+    @Test
+    fun digitAfterFailedEqualsStartsNewExpression() = runTest {
+        val vm = createVm()
+        "1÷0".forEach { vm.insert(it.toString()) }
+        vm.evaluateEquals()
+        vm.insert("7")
+        assertEquals("7", vm.expression.value)
+    }
+
     private fun createVm(
         history: HistoryRepository = FakeHistoryRepository(),
         settings: SettingsRepository = FakeSettingsRepository(),
@@ -443,4 +480,5 @@ private class FailingHistoryRepository : HistoryRepository {
     override suspend fun updateComment(id: Long, comment: String) = Unit
     override suspend fun remove(id: Long) = Unit
     override suspend fun clear() = Unit
+
 }

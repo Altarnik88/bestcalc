@@ -15,12 +15,12 @@ fun ConfirmDeleteRecordDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         title = { Text(stringResource(R.string.delete_record_title)) },
         text = { Text(stringResource(R.string.delete_record_body)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.delete_record_confirm))
+                Text(stringResource(R.string.delete_record_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {

@@ -2,6 +2,7 @@ package com.altarnik88.calculator.ui.history
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,7 +64,7 @@ fun HistoryLibrary(
                 if (fillHeight) Modifier.fillMaxSize()
                 else Modifier.fillMaxWidth().wrapContentHeight(),
             )
-            .background(MaterialTheme.colorScheme.surface),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         if (showToolbar) {
             Row(
@@ -87,27 +88,29 @@ fun HistoryLibrary(
                     }
                 }
                 var menu by remember { mutableStateOf(false) }
-                IconButton(onClick = { menu = true }) {
-                    Icon(
-                        imageVector = Icons.Outlined.MoreVert,
-                        contentDescription = stringResource(R.string.cd_more),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.history_clear)) },
-                        onClick = {
-                            menu = false
-                            onClearHistory()
-                        },
-                    )
+                Box {
+                    IconButton(onClick = { menu = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.MoreVert,
+                            contentDescription = stringResource(R.string.cd_more),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_clear)) },
+                            onClick = {
+                                menu = false
+                                onClearHistory()
+                            },
+                        )
+                    }
                 }
             }
         }
         if (entries.isEmpty()) {
             if (!compact) {
-                EmptyHistory(if (fillHeight) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                EmptyHistory(Modifier.fillMaxWidth().padding(vertical = 40.dp))
             }
         } else {
             LazyColumn(
@@ -123,10 +126,11 @@ fun HistoryLibrary(
                             text = label,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surface)
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelLarge,
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(horizontal = 20.dp, vertical = if (compact) 4.dp else 8.dp),
+                            color = com.altarnik88.calculator.ui.theme.LocalCalcPalette.current.accent,
+                            style = MaterialTheme.typography.labelMedium,
+                            letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp),
                             textAlign = androidx.compose.ui.text.style.TextAlign.End,
                         )
                     }
@@ -138,6 +142,7 @@ fun HistoryLibrary(
                             onComment = { onComment(entry) },
                             onCopy = { onCopy(entry) },
                             onDelete = { onDelete(entry) },
+                            compact = compact,
                         )
                     }
                 }

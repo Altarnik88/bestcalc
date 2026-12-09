@@ -1,26 +1,20 @@
 package com.altarnik88.calculator.ui.calculator
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.systemGestures
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.altarnik88.calculator.data.HistoryEntry
@@ -57,72 +51,114 @@ fun CalculatorShellPhone(
     modifier: Modifier = Modifier,
     hideSoftwareKeyboard: Boolean = true,
 ) {
-    val playInsets = WindowInsets.navigationBars.union(WindowInsets.systemGestures)
     val onKeyState = rememberUpdatedState(onKey)
     val onEquals = remember { { onKeyState.value("=") } }
-    Box(
+    val functionsOpen = panel != null
+    // Only safeDrawing: system-gesture insets are touch zones, not drawing margins.
+    // Padding by them painted empty side bands around the calculator (light-theme bug).
+    BoxWithConstraints(
         modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        var lastPanel by remember { mutableStateOf(FunctionPanelAnchor.End) }
-        SideEffect {
-            if (panel != null) lastPanel = panel
+        val landscape = maxWidth > maxHeight
+        val stripMax = maxHeight * when {
+            landscape -> 0.34f
+            functionsOpen -> 0.22f
+            else -> 0.3f
         }
-        BoxWithConstraints(
-            Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing.union(playInsets)),
-        ) {
-            val stripMax = maxHeight * 0.4f
-            val compactHeight = maxHeight < 520.dp
-            Column(Modifier.fillMaxSize()) {
-                if (settings.historyBlockEnabled && history.isNotEmpty()) {
-                    HistoryBlockStrip(
-                        entries = history,
-                        onItemClick = onHistoryItem,
-                        onInsertResult = onHistoryInsertResult,
-                        onComment = onHistoryComment,
-                        onCopy = onHistoryCopy,
-                        onDelete = onHistoryDelete,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = stripMax),
+        val compactHeight = !landscape && maxHeight < 560.dp
+        val strip: @Composable () -> Unit = {
+            if (settings.historyBlockEnabled && history.isNotEmpty()) {
+                HistoryBlockStrip(
+                    entries = history,
+                    onItemClick = onHistoryItem,
+                    onInsertResult = onHistoryInsertResult,
+                    onComment = onHistoryComment,
+                    onCopy = onHistoryCopy,
+                    onDelete = onHistoryDelete,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = stripMax),
+                )
+            }
+        }
+        val display: @Composable (Modifier) -> Unit = { m ->
+            DisplayPanel(
+                angle = angle,
+                result = result,
+                expression = expression,
+                caret = caret,
+                error = error,
+                resultFieldEnabled = settings.resultFieldEnabled,
+                tablet = false,
+                showFunctions = true,
+                showHistory = true,
+                showSettings = true,
+                functionsOpen = functionsOpen,
+                onCycleAngle = onCycleAngle,
+                onCaretChange = onCaretChange,
+                onFunctions = { if (functionsOpen) onClosePanel() else onFunctions() },
+                onHistory = onOpenHistory,
+                onSettings = onSettings,
+                onClear = onClear,
+                onBackspace = onBackspace,
+                onPaste = onPaste,
+                hideSoftwareKeyboard = hideSoftwareKeyboard,
+                modifier = m,
+            )
+        }
+        val deck: @Composable () -> Unit = {
+            FunctionDeck(
+                open = functionsOpen,
+                onClose = onClosePanel,
+                onInsert = onKey,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        val onSwipe: (FunctionPanelAnchor) -> Unit = { if (functionsOpen) onClosePanel() else onOpenPanel(it) }
+        if (landscape) {
+            // Landscape phone: display and history on the left, keys on the right at full height.
+            Row(Modifier.fillMaxSize()) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                ) {
+                    strip()
+                    display(Modifier.weight(1f).fillMaxWidth())
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                ) {
+                    deck()
+                    Keypad(
+                        tablet = false,
+                        onInsert = onKey,
+                        onEquals = onEquals,
+                        onEdgeSwipe = onSwipe,
+                        fillHeight = true,
+                        modifier = Modifier.weight(1f),
                     )
                 }
-                NowPlayingStage(
-                    angle = angle,
-                    result = result,
-                    expression = expression,
-                    caret = caret,
-                    error = error,
-                    resultFieldEnabled = settings.resultFieldEnabled,
-                    tablet = false,
-                    showFunctions = true,
-                    showHistory = true,
-                    showSettings = true,
-                    onCycleAngle = onCycleAngle,
-                    onCaretChange = onCaretChange,
-                    onFunctions = onFunctions,
-                    onHistory = onOpenHistory,
-                    onSettings = onSettings,
-                    onClear = onClear,
-                    onBackspace = onBackspace,
-                    onPaste = onPaste,
-                    hideSoftwareKeyboard = hideSoftwareKeyboard,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                )
-                PlayerKeypad(
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                strip()
+                display(Modifier.weight(1f).fillMaxWidth())
+                deck()
+                Keypad(
                     tablet = false,
                     onInsert = onKey,
                     onEquals = onEquals,
-                    onEdgeSwipe = onOpenPanel,
+                    onEdgeSwipe = onSwipe,
                     modifier = if (compactHeight) {
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 200.dp)
+                            .heightIn(max = 240.dp)
                             .weight(1f, fill = false)
                     } else {
                         Modifier.fillMaxWidth()
@@ -130,12 +166,5 @@ fun CalculatorShellPhone(
                 )
             }
         }
-        FunctionPanel(
-            open = panel != null,
-            anchor = panel ?: lastPanel,
-            onClose = onClosePanel,
-            onInsert = onKey,
-            modifier = Modifier.fillMaxSize(),
-        )
     }
 }

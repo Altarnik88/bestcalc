@@ -69,9 +69,9 @@
     <string name="expression_too_long">Слишком длинное выражение</string>
     <string name="key_clear">C</string>
     <string name="display_empty">0</string>
-    <string name="key_functions">fx</string>
+    <string name="key_functions">f(x)</string>
     <string name="functions_title">Функции</string>
-    <string name="idle_expression_hint">Введите выражение. Равно сохраняет в историю.</string>
+    <string name="idle_expression_hint">Введите выражение</string>
     <string name="result_placeholder">0</string>
     <string name="undo_clear_message">Выражение очищено</string>
     <string name="undo_clear_action">Вернуть</string>
