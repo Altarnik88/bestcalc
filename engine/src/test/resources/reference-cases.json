@@ -1,0 +1,2317 @@
+{
+  "notes": "Reference fixture for the expression engine. POWER ASSOCIATIVITY: exponentiation ^ is RIGHT-associative. Therefore 2^3^2 = 2^(3^2) = 512, not (2^3)^2 = 64. Chain 2^2^2^2 = 2^(2^(2^2)) = 65536. UNARY MINUS vs ^: unary minus is not an at-left prefix op (those are sin/cos/tan/asn/acs/atn/ln/lg/√). With ^ on top of the operator stack, -2^2 = -(2^2) = -4. Use (-2)^2 = 4 and -(2^2) = -4 when the test must not depend on that parse. PERCENT: n% = n/100; a+b% = a*(1+b/100); a-b% = a*(1-b/100); a*b% = a*(b/100); a/b% = a/(b/100). Percent is a postfix operator (priority 4, same band as factorial). a+b% / a-b% only uses the increase/discount form when the right operand of + or - is a percentage value (e.g. 100+10% = 110, but 100+10%*2 = 100+(0.1*2) = 100.2 because * binds first). Chained 200-10%-10% is left-assoc: (200-10%)-10% = 162. IMPLICIT MULTIPLICATION: juxtaposition inserts × (2(3+4), 2π, 2sin(90), (2+3)(4+5)). GROUPING SPACES: thin/thousand spaces in digit runs are ignored (8 499 = 8499), as in. Spaces around operators are also ignored. OPERATORS:; the remake keyboard is asn acs atn and must also accept ASCII * / - + and sqrt(). Both spellings appear below. ANGLES: RAD default.RADIAN). DEG: 180 deg = π rad. GRAD (spec cycle RAD→DEG→GRAD; 400 gon = 360 deg = 2π): rad = grad*π/200. Quadrantal/special angles use exact sine/cosine/tangent (sin(90) DEG = 1 exactly). tan(90) DEG / tan(π/2) RAD / tan(100) GRAD → TAN_UNDEFINED (not DOMAIN). FACTORIAL: postfix !, 0! = 1! = 1; negative → FACTORIAL_NEGATIVE. 0^(-1) → ZERO_TO_NEGATIVE; (-2)^0.5 → DOMAIN (negative base, non-integer exponent). lg = log10, ln = ln. lg(x)/ln(x) require x>0 else DOMAIN. sqrt/root require x>=0 else DOMAIN. INCOMPLETE / preview: unclosed functions, trailing operators, bare '(' → SYNTAX, no throw. digits is max fraction digits with HALF_UP.MATH_CONTEXT / settings). Screenshot lg(12.4/6) used 5 decimal places → 0.31527; other screenshots used 6. Overflow of double range (e.g. 171! or 10^400) → OVERFLOW. Constants π = 3.14159265358979323846264338328, e = 2.71828182845904523536028747135.",
+  "powerAssociativity": "right",
+  "source": "Hand-checked expectations; keyboard asn/acs/atn, ASCII * / sqrt() and grouping spaces are accepted.",
+  "cases": [
+    {
+      "id": "ref-fact-paren-ascii",
+      "expr": "170+(94.35-12.8)*4!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2127.2
+      }
+    },
+    {
+      "id": "ref-fact-paren-spaced",
+      "expr": "170 + (94.35 - 12.8) * 4!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2127.2
+      }
+    },
+    {
+      "id": "ref-fact-paren-unicode",
+      "expr": "170 + (94.35 − 12.8) × 4!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2127.2
+      }
+    },
+    {
+      "id": "ref-percent-simple-ascii",
+      "expr": "7299-25%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 5474.25
+      }
+    },
+    {
+      "id": "ref-percent-simple-unicode",
+      "expr": "7299−25%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 5474.25
+      }
+    },
+    {
+      "id": "ref-percent-simple-grouped",
+      "expr": "7 299 - 25%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 5474.25
+      }
+    },
+    {
+      "id": "ref-percent-paren-ascii",
+      "expr": "8499-(15+2.6)%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 7003.176
+      }
+    },
+    {
+      "id": "ref-percent-paren-spaced",
+      "expr": "8499 - (15 + 2.6)%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 7003.176
+      }
+    },
+    {
+      "id": "ref-percent-paren-unicode",
+      "expr": "8 499 − (15 + 2.6)%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 7003.176
+      }
+    },
+    {
+      "id": "ref-mul-decimal-ascii",
+      "expr": "0.79*3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2.37
+      }
+    },
+    {
+      "id": "ref-mul-decimal-unicode",
+      "expr": "0.79 × 3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2.37
+      }
+    },
+    {
+      "id": "ref-lg-div-ascii",
+      "expr": "lg(12.4/6)",
+      "angle": "RAD",
+      "digits": 5,
+      "expect": {
+        "ok": true,
+        "value": 0.31527
+      }
+    },
+    {
+      "id": "ref-lg-div-unicode",
+      "expr": "lg(12.4 ÷ 6)",
+      "angle": "RAD",
+      "digits": 5,
+      "expect": {
+        "ok": true,
+        "value": 0.31527
+      }
+    },
+    {
+      "id": "ref-lg-div-digits6",
+      "expr": "lg(12.4 / 6)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.31527
+      }
+    },
+    {
+      "id": "ref-sin-implicit-pi-ascii",
+      "expr": "16.297*sin(1.2π)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -9.579136
+      }
+    },
+    {
+      "id": "ref-sin-implicit-pi-unicode",
+      "expr": "16.297 × sin(1.2π)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -9.579136
+      }
+    },
+    {
+      "id": "ref-sin-explicit-pi",
+      "expr": "16.297*sin(1.2*π)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -9.579136
+      }
+    },
+    {
+      "id": "ref-div-minus-ascii",
+      "expr": "460.5/12-98",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -59.625
+      }
+    },
+    {
+      "id": "ref-div-minus-unicode",
+      "expr": "460.5 ÷ 12 − 98",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -59.625
+      }
+    },
+    {
+      "id": "ref-div-history",
+      "expr": "372.29÷51",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 7.299804
+      }
+    },
+    {
+      "id": "ref-div-history-ascii",
+      "expr": "372.29/51",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 7.299804
+      }
+    },
+    {
+      "id": "paren-nested-1",
+      "expr": "((1+2)*3)-(4-5)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 10
+      }
+    },
+    {
+      "id": "paren-nested-2",
+      "expr": "2*(3+(4*(5+6)))",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 94
+      }
+    },
+    {
+      "id": "paren-nested-3",
+      "expr": "(((((9)))))",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 9
+      }
+    },
+    {
+      "id": "paren-nested-4",
+      "expr": "(1+(2+(3+(4+5))))",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 15
+      }
+    },
+    {
+      "id": "paren-nested-5",
+      "expr": "((2+3)*(4+5))/(6+3)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 5
+      }
+    },
+    {
+      "id": "paren-nested-6",
+      "expr": "1+(2*(3+(4*(5+6))))",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 95
+      }
+    },
+    {
+      "id": "paren-nested-7",
+      "expr": "(3+5)/(2+2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "paren-nested-8",
+      "expr": "((((1+2)+3)+4)+5)+6",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 21
+      }
+    },
+    {
+      "id": "paren-nested-9",
+      "expr": "(2+3)*(4-(5-6))",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 25
+      }
+    },
+    {
+      "id": "paren-nested-unicode",
+      "expr": "(10 × (2 + 3)) ÷ (4 + 1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 10
+      }
+    },
+    {
+      "id": "unary-plus-mix",
+      "expr": "-3+5",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "unary-after-plus",
+      "expr": "5+-3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "unary-after-minus",
+      "expr": "5--3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 8
+      }
+    },
+    {
+      "id": "unary-double",
+      "expr": "--4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 4
+      }
+    },
+    {
+      "id": "unary-triple",
+      "expr": "---8",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -8
+      }
+    },
+    {
+      "id": "unary-zero",
+      "expr": "-0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "unary-times",
+      "expr": "2*-3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -6
+      }
+    },
+    {
+      "id": "unary-pow-standard",
+      "expr": "-2^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -4
+      }
+    },
+    {
+      "id": "unary-pow-grouped-base",
+      "expr": "(-2)^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 4
+      }
+    },
+    {
+      "id": "unary-pow-grouped-all",
+      "expr": "-(2^2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -4
+      }
+    },
+    {
+      "id": "unary-pow-neg-exp",
+      "expr": "2^-3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.125
+      }
+    },
+    {
+      "id": "unary-paren-sum",
+      "expr": "-(1+2+3)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -6
+      }
+    },
+    {
+      "id": "fact-0",
+      "expr": "0!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "fact-1",
+      "expr": "1!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "fact-0-plus-1",
+      "expr": "0!+1!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "fact-4",
+      "expr": "4!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 24
+      }
+    },
+    {
+      "id": "fact-5",
+      "expr": "5!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 120
+      }
+    },
+    {
+      "id": "fact-10",
+      "expr": "10!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 3628800
+      }
+    },
+    {
+      "id": "fact-double-3",
+      "expr": "3!!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 720
+      }
+    },
+    {
+      "id": "fact-plus",
+      "expr": "3!+2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 8
+      }
+    },
+    {
+      "id": "fact-pow-postfix",
+      "expr": "2^3!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 64
+      }
+    },
+    {
+      "id": "fact-pow-base",
+      "expr": "3!^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 36
+      }
+    },
+    {
+      "id": "fact-paren",
+      "expr": "(2+3)!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 120
+      }
+    },
+    {
+      "id": "err-fact-negative",
+      "expr": "(-5)!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "FACTORIAL_NEGATIVE"
+      }
+    },
+    {
+      "id": "err-fact-neg-bare",
+      "expr": "(-1)!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "FACTORIAL_NEGATIVE"
+      }
+    },
+    {
+      "id": "const-pi-over-pi",
+      "expr": "π/π",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "const-e-over-e",
+      "expr": "e/e",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "const-ln-e",
+      "expr": "ln(e)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "const-e-pow-0",
+      "expr": "e^0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "const-e-pow-1-over-e",
+      "expr": "e^1/e",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "const-2pi-over-2",
+      "expr": "2π/2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 3.141592653589793
+      }
+    },
+    {
+      "id": "const-pi-times-0",
+      "expr": "π*0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "const-lg-10",
+      "expr": "lg(10)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "const-lg-100",
+      "expr": "lg(100)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "const-lg-1",
+      "expr": "lg(1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "const-ln-1",
+      "expr": "ln(1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "const-10-pow-lg5",
+      "expr": "10^lg(5)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 5
+      }
+    },
+    {
+      "id": "const-e-pow-ln5",
+      "expr": "e^ln(5)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 5
+      }
+    },
+    {
+      "id": "pct-standalone",
+      "expr": "25%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.25
+      }
+    },
+    {
+      "id": "pct-standalone-12",
+      "expr": "12.5%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.125
+      }
+    },
+    {
+      "id": "pct-add",
+      "expr": "100+10%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 110
+      }
+    },
+    {
+      "id": "pct-sub",
+      "expr": "100-10%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 90
+      }
+    },
+    {
+      "id": "pct-mul-ascii",
+      "expr": "200*15%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 30
+      }
+    },
+    {
+      "id": "pct-mul-unicode",
+      "expr": "200×15%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 30
+      }
+    },
+    {
+      "id": "pct-div-ascii",
+      "expr": "200/25%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 800
+      }
+    },
+    {
+      "id": "pct-div-unicode",
+      "expr": "200÷25%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 800
+      }
+    },
+    {
+      "id": "pct-mul-swapped",
+      "expr": "50%*80",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 40
+      }
+    },
+    {
+      "id": "pct-of-80",
+      "expr": "80*50%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 40
+      }
+    },
+    {
+      "id": "pct-paren-add",
+      "expr": "100+(10+5)%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 115
+      }
+    },
+    {
+      "id": "pct-chain-sub",
+      "expr": "200-10%-10%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 162
+      }
+    },
+    {
+      "id": "pct-chain-add",
+      "expr": "100+10%+10%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 121
+      }
+    },
+    {
+      "id": "pct-zero",
+      "expr": "1000-0%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1000
+      }
+    },
+    {
+      "id": "pct-add-zero",
+      "expr": "100+0%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 100
+      }
+    },
+    {
+      "id": "pct-vs-mul-precedence",
+      "expr": "100+10%*2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 100.2
+      }
+    },
+    {
+      "id": "pct-fact",
+      "expr": "5!%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1.2
+      }
+    },
+    {
+      "id": "pow-simple",
+      "expr": "2^3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 8
+      }
+    },
+    {
+      "id": "pow-right-assoc",
+      "expr": "2^3^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 512
+      }
+    },
+    {
+      "id": "pow-left-grouped",
+      "expr": "(2^3)^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 64
+      }
+    },
+    {
+      "id": "pow-right-grouped",
+      "expr": "2^(3^2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 512
+      }
+    },
+    {
+      "id": "pow-chain-four",
+      "expr": "2^2^2^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 65536
+      }
+    },
+    {
+      "id": "pow-zero-exp",
+      "expr": "2^0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "pow-one-exp",
+      "expr": "2^1",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "pow-frac-sqrt",
+      "expr": "9^0.5",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "pow-neg-exp",
+      "expr": "2^-2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.25
+      }
+    },
+    {
+      "id": "pow-ten-neg",
+      "expr": "10^-2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.01
+      }
+    },
+    {
+      "id": "pow-zero-zero",
+      "expr": "0^0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "pow-zero-pos",
+      "expr": "0^5",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "pow-neg-int-even",
+      "expr": "(-2)^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 4
+      }
+    },
+    {
+      "id": "pow-neg-int-odd",
+      "expr": "(-2)^3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -8
+      }
+    },
+    {
+      "id": "pow-mul-precedence",
+      "expr": "2*3^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 18
+      }
+    },
+    {
+      "id": "pow-add-mul-precedence",
+      "expr": "1+2*3^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 19
+      }
+    },
+    {
+      "id": "pow-paren-exp",
+      "expr": "2^(1+2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 8
+      }
+    },
+    {
+      "id": "pow-times-after",
+      "expr": "2^3*4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 32
+      }
+    },
+    {
+      "id": "pow-right-assoc-then-add",
+      "expr": "1+2^3^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 513
+      }
+    },
+    {
+      "id": "trig-deg-sin-90",
+      "expr": "sin(90)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-deg-cos-90",
+      "expr": "cos(90)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-deg-tan-45",
+      "expr": "tan(45)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-deg-sin-0",
+      "expr": "sin(0)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-deg-cos-0",
+      "expr": "cos(0)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-deg-tan-0",
+      "expr": "tan(0)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-deg-sin-30",
+      "expr": "sin(30)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.5
+      }
+    },
+    {
+      "id": "trig-deg-cos-60",
+      "expr": "cos(60)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.5
+      }
+    },
+    {
+      "id": "trig-deg-sin-60",
+      "expr": "sin(60)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.8660254037844386
+      }
+    },
+    {
+      "id": "trig-deg-cos-30",
+      "expr": "cos(30)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.8660254037844387
+      }
+    },
+    {
+      "id": "trig-deg-sin-180",
+      "expr": "sin(180)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-deg-cos-180",
+      "expr": "cos(180)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -1
+      }
+    },
+    {
+      "id": "trig-deg-sin-270",
+      "expr": "sin(270)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -1
+      }
+    },
+    {
+      "id": "trig-deg-asn-1",
+      "expr": "asn(1)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 90
+      }
+    },
+    {
+      "id": "trig-deg-asn-0",
+      "expr": "asn(0)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-deg-acs-0",
+      "expr": "acs(0)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 90
+      }
+    },
+    {
+      "id": "trig-deg-acs-1",
+      "expr": "acs(1)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-deg-atn-1",
+      "expr": "atn(1)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 45
+      }
+    },
+    {
+      "id": "trig-deg-atn-0",
+      "expr": "atn(0)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "err-tan-90-deg",
+      "expr": "tan(90)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "TAN_UNDEFINED"
+      }
+    },
+    {
+      "id": "err-tan-270-deg",
+      "expr": "tan(270)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "TAN_UNDEFINED"
+      }
+    },
+    {
+      "id": "err-asn-2-deg",
+      "expr": "asn(2)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-acs-2-deg",
+      "expr": "acs(2)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-asn-neg2-deg",
+      "expr": "asn(-2)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "trig-rad-sin-pi-2",
+      "expr": "sin(π/2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-rad-cos-pi",
+      "expr": "cos(π)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -1
+      }
+    },
+    {
+      "id": "trig-rad-tan-pi-4",
+      "expr": "tan(π/4)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-rad-sin-0",
+      "expr": "sin(0)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-rad-cos-0",
+      "expr": "cos(0)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-rad-sin-pi",
+      "expr": "sin(π)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-rad-asn-1",
+      "expr": "asn(1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1.5707963267948966
+      }
+    },
+    {
+      "id": "trig-rad-acs-0",
+      "expr": "acs(0)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1.5707963267948966
+      }
+    },
+    {
+      "id": "trig-rad-atn-1",
+      "expr": "atn(1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.7853981633974483
+      }
+    },
+    {
+      "id": "trig-rad-sin-90-not-1",
+      "expr": "sin(90)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.8939966636005579
+      }
+    },
+    {
+      "id": "err-tan-pi-2-rad",
+      "expr": "tan(π/2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "TAN_UNDEFINED"
+      }
+    },
+    {
+      "id": "err-asn-2-rad",
+      "expr": "asn(2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "trig-grad-sin-100",
+      "expr": "sin(100)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-grad-cos-100",
+      "expr": "cos(100)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-grad-tan-50",
+      "expr": "tan(50)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-grad-sin-0",
+      "expr": "sin(0)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-grad-cos-0",
+      "expr": "cos(0)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "trig-grad-sin-50",
+      "expr": "sin(50)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0.7071067811865476
+      }
+    },
+    {
+      "id": "trig-grad-sin-200",
+      "expr": "sin(200)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "trig-grad-asn-1",
+      "expr": "asn(1)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 100
+      }
+    },
+    {
+      "id": "trig-grad-acs-0",
+      "expr": "acs(0)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 100
+      }
+    },
+    {
+      "id": "trig-grad-atn-1",
+      "expr": "atn(1)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 50
+      }
+    },
+    {
+      "id": "err-tan-100-grad",
+      "expr": "tan(100)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "TAN_UNDEFINED"
+      }
+    },
+    {
+      "id": "err-asn-2-grad",
+      "expr": "asn(2)",
+      "angle": "GRAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-div-zero-ascii",
+      "expr": "1/0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DIVISION_BY_ZERO"
+      }
+    },
+    {
+      "id": "err-div-zero-unicode",
+      "expr": "1÷0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DIVISION_BY_ZERO"
+      }
+    },
+    {
+      "id": "err-div-zero-paren",
+      "expr": "5/(3-3)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DIVISION_BY_ZERO"
+      }
+    },
+    {
+      "id": "err-div-zero-0-0",
+      "expr": "0/0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DIVISION_BY_ZERO"
+      }
+    },
+    {
+      "id": "err-sqrt-neg-ascii",
+      "expr": "sqrt(-1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-sqrt-neg-unicode",
+      "expr": "√(-1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-sqrt-neg-prefix",
+      "expr": "√-1",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-lg-zero",
+      "expr": "lg(0)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-lg-neg",
+      "expr": "lg(-1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-ln-zero",
+      "expr": "ln(0)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-ln-neg",
+      "expr": "ln(-1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-zero-to-neg-paren",
+      "expr": "0^(-1)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "ZERO_TO_NEGATIVE"
+      }
+    },
+    {
+      "id": "err-zero-to-neg-bare",
+      "expr": "0^-1",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "ZERO_TO_NEGATIVE"
+      }
+    },
+    {
+      "id": "err-zero-to-neg-2",
+      "expr": "0^-2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "ZERO_TO_NEGATIVE"
+      }
+    },
+    {
+      "id": "err-neg-base-frac",
+      "expr": "(-2)^0.5",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-neg-base-third",
+      "expr": "(-8)^(1/3)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "DOMAIN"
+      }
+    },
+    {
+      "id": "err-overflow-fact",
+      "expr": "171!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "OVERFLOW"
+      }
+    },
+    {
+      "id": "err-overflow-pow",
+      "expr": "10^400",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "OVERFLOW"
+      }
+    },
+    {
+      "id": "err-overflow-pow-neg",
+      "expr": "-(10^400)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "OVERFLOW"
+      }
+    },
+    {
+      "id": "preview-sin-open",
+      "expr": "sin(",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-trailing-plus",
+      "expr": "1+",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-bare-lparen",
+      "expr": "(",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-bare-rparen",
+      "expr": ")",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-empty",
+      "expr": "",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-trailing-mul",
+      "expr": "2*",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-trailing-pow",
+      "expr": "2^",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-unclosed-paren",
+      "expr": "((1+2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-sin-empty",
+      "expr": "sin()",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-bare-sin",
+      "expr": "sin",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-trailing-div",
+      "expr": "8÷",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-double-star",
+      "expr": "2**3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-unknown-x",
+      "expr": "2x3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-percent-bare",
+      "expr": "%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-fact-bare",
+      "expr": "!",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-lg-open",
+      "expr": "lg(",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "preview-sqrt-open",
+      "expr": "sqrt(",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": false,
+        "code": "SYNTAX"
+      }
+    },
+    {
+      "id": "long-sum-1-to-10",
+      "expr": "1+2+3+4+5+6+7+8+9+10",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 55
+      }
+    },
+    {
+      "id": "long-invoice-discount",
+      "expr": "1200+349.90+89.10+45+12.50+3.20+8.99+19.90-10%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1555.731
+      }
+    },
+    {
+      "id": "long-mul-add-chain",
+      "expr": "2*3+4*5+6*7+8*9+10*11+12*13+14*15+16",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 632
+      }
+    },
+    {
+      "id": "long-mixed-unicode",
+      "expr": "15.5×12+88.4÷2-3.1+40.2×1.5+7.7+9.9+100.01+0.49",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 405.5
+      }
+    },
+    {
+      "id": "long-left-add-then-mul",
+      "expr": "1.1+2.2+3.3+4.4+5.5+6.6+7.7+8.8*9.9",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 117.92
+      }
+    },
+    {
+      "id": "long-div-mul-add-sub",
+      "expr": "10÷2×3+4-5+6×7-8+9",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 57
+      }
+    },
+    {
+      "id": "long-prices-grouped",
+      "expr": "1 299.90 + 849 + 199.50 + 45.90 + 12.30 + 3.50 + 8.99 + 120 - 15%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2158.2265
+      }
+    },
+    {
+      "id": "ops-unicode-mul-div",
+      "expr": "8×7÷4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 14
+      }
+    },
+    {
+      "id": "ops-ascii-mul-div",
+      "expr": "8*7/4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 14
+      }
+    },
+    {
+      "id": "ops-sqrt-func",
+      "expr": "sqrt(9)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "ops-sqrt-unicode-paren",
+      "expr": "√(9)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "ops-sqrt-unicode-prefix",
+      "expr": "√9",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "ops-sqrt-mix",
+      "expr": "sqrt(16)+√25",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 9
+      }
+    },
+    {
+      "id": "ops-sqrt-0",
+      "expr": "sqrt(0)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "ops-root-0",
+      "expr": "√0",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "ops-sqrt-4-plus-5",
+      "expr": "√4+5",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 7
+      }
+    },
+    {
+      "id": "ops-ascii-add-sub-mul-div",
+      "expr": "10-2*3+8/4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6
+      }
+    },
+    {
+      "id": "ops-unicode-add-sub-mul-div",
+      "expr": "10−2×3+8÷4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6
+      }
+    },
+    {
+      "id": "ops-left-assoc-div",
+      "expr": "8/4/2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "ops-left-assoc-div-unicode",
+      "expr": "8÷4÷2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    },
+    {
+      "id": "ops-left-assoc-sub",
+      "expr": "1-2-3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": -4
+      }
+    },
+    {
+      "id": "space-thousand-percent",
+      "expr": "8 499 - 25%",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6374.25
+      }
+    },
+    {
+      "id": "space-thousand-add",
+      "expr": "1 234 + 5 678",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6912
+      }
+    },
+    {
+      "id": "space-thousand-million",
+      "expr": "1 000 000 / 4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 250000
+      }
+    },
+    {
+      "id": "space-around-ops",
+      "expr": "1 + 2 + 3",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6
+      }
+    },
+    {
+      "id": "space-ref-8499-number",
+      "expr": "8 499",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 8499
+      }
+    },
+    {
+      "id": "space-thousand-mul",
+      "expr": "12 000 × 2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 24000
+      }
+    },
+    {
+      "id": "impl-paren-sum",
+      "expr": "2(3+4)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 14
+      }
+    },
+    {
+      "id": "impl-two-parens",
+      "expr": "(2+3)(4+5)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 45
+      }
+    },
+    {
+      "id": "impl-2pi",
+      "expr": "2π",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6.283185307179586
+      }
+    },
+    {
+      "id": "impl-2sin90-deg",
+      "expr": "2sin(90)",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "impl-2sqrt",
+      "expr": "2√4",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 4
+      }
+    },
+    {
+      "id": "impl-pi-pi",
+      "expr": "ππ",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 9.869604401089358
+      }
+    },
+    {
+      "id": "impl-number-paren",
+      "expr": "3(2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6
+      }
+    },
+    {
+      "id": "impl-paren-number",
+      "expr": "(3)2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 6
+      }
+    },
+    {
+      "id": "mix-sqrt-pow-identity",
+      "expr": "√(4)^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 4
+      }
+    },
+    {
+      "id": "mix-10-pow-2",
+      "expr": "10^2",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 100
+      }
+    },
+    {
+      "id": "mix-lg-pow",
+      "expr": "lg(10^3)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 3
+      }
+    },
+    {
+      "id": "mix-ln-pow",
+      "expr": "ln(e^2)",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2
+      }
+    },
+    {
+      "id": "mix-fact-times-paren",
+      "expr": "4!*(94.35-12.8)+170",
+      "angle": "RAD",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 2127.2
+      }
+    },
+    {
+      "id": "mix-cos-asn-deg",
+      "expr": "cos(asn(1))",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 0
+      }
+    },
+    {
+      "id": "mix-sin-acs-deg",
+      "expr": "sin(acs(0))",
+      "angle": "DEG",
+      "digits": 6,
+      "expect": {
+        "ok": true,
+        "value": 1
+      }
+    }
+  ]
+}

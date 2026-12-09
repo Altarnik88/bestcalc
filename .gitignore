@@ -1,0 +1,23 @@
+# Gradle and Android Studio
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.cxx/
+captures/
+.DS_Store
+
+# Signing material and release builds
+keystore.properties
+*.jks
+*.keystore
+keystore/*.jks
+keystore/keystore.properties
+*.apk
+
+# Local files
+.env
+.env.*
+!.env.example
+*.log

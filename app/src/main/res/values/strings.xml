@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Калькулятор</string>
+
+    <string name="history_empty_title">История пуста</string>
+    <string name="history_empty_body">Нажмите «=», чтобы сохранить расчёт. Здесь появятся группы «Сегодня», «Вчера» и по дате.</string>
+    <string name="history_empty_hint">История хранится только на этом устройстве. Чужие и демонстрационные формулы не показывайте.</string>
+    <string name="history_title">История</string>
+    <string name="history_today">Сегодня</string>
+    <string name="history_yesterday">Вчера</string>
+    <string name="history_insert_expression">Вставить выражение</string>
+    <string name="history_insert_result">Вставить результат</string>
+    <string name="history_comment">Комментарий</string>
+    <string name="history_copy">Копировать</string>
+    <string name="history_delete">Удалить</string>
+    <string name="history_clear">Очистить историю</string>
+    <string name="copied">Скопировано</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_behavior">Поведение</string>
+    <string name="settings_section_interface">Интерфейс</string>
+    <string name="settings_section_other">Другое</string>
+    <string name="settings_rounding">Округление результата</string>
+    <string name="settings_rounding_subtitle">До %d знаков после запятой</string>
+    <string name="settings_rounding_dialog_title">Знаки после запятой</string>
+    <string name="settings_vibration">Сила виброотклика</string>
+    <string name="settings_result_field">Поле результата</string>
+    <string name="settings_result_field_subtitle">Отображать предвычисления</string>
+    <string name="settings_history_block">Блок истории</string>
+    <string name="settings_history_block_subtitle">Отображать над дисплеем</string>
+    <string name="settings_theme">Цветовая тема</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_keep_awake">Анти-блокировка</string>
+    <string name="settings_keep_awake_subtitle">Сохранять экран включённым</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_about_subtitle">Калькулятор · Altarnik88</string>
+
+    <string name="about_title">О приложении</string>
+    <string name="about_name">Калькулятор</string>
+    <string name="about_author">Автор: Altarnik88</string>
+    <string name="about_version">Версия: %s</string>
+    <string name="about_package">Пакет: com.altarnik88.calculator</string>
+    <string name="about_local">Считает только на этом устройстве.</string>
+    <string name="about_no_network">Без сети, без рекламы, без покупок.</string>
+
+    <string name="delete_record_title">Удалить запись?</string>
+    <string name="delete_record_body">Запись исчезнет с этого устройства. Это нельзя отменить.</string>
+    <string name="delete_record_confirm">Удалить</string>
+    <string name="clear_history_title">Очистить историю?</string>
+    <string name="clear_history_body">Все записи будут удалены с этого устройства.</string>
+    <string name="clear_history_confirm">Очистить</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_save">Сохранить</string>
+    <string name="comment_title">Комментарий</string>
+
+    <string name="cd_functions">Функции</string>
+    <string name="cd_history">История</string>
+    <string name="cd_settings">Настройки</string>
+    <string name="cd_clear">Очистить выражение</string>
+    <string name="cd_backspace">Стереть</string>
+    <string name="cd_equals">Равно, сохранить в историю</string>
+    <string name="cd_angle">Единица угла, %s</string>
+    <string name="cd_more">Ещё</string>
+    <string name="cd_close">Закрыть</string>
+    <string name="cd_paste">Вставить</string>
+
+    <string name="expression_too_long">Слишком длинное выражение</string>
+    <string name="key_clear">C</string>
+    <string name="display_empty">0</string>
+    <string name="key_functions">fx</string>
+    <string name="functions_title">Функции</string>
+    <string name="idle_expression_hint">Введите выражение. Равно сохраняет в историю.</string>
+    <string name="result_placeholder">0</string>
+    <string name="undo_clear_message">Выражение очищено</string>
+    <string name="undo_clear_action">Вернуть</string>
+</resources>

@@ -1,0 +1,8 @@
+BestCalc
+Copyright 2026 Altarnik88 and contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Android dependencies (AndroidX, Jetpack Compose, Room, DataStore, Kotlin
+coroutines) are not vendored in this repository. They are resolved by Gradle
+and keep their own licenses.
