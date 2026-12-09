@@ -26,22 +26,22 @@ The interface is in Russian. The app is called «Калькулятор» on the
 
 ## Download
 
-1. Download [bestcalc-1.0.0.apk](https://github.com/Altarnik88/bestcalc/releases/download/v1.0.0/bestcalc-1.0.0.apk) from the [latest release](https://github.com/Altarnik88/bestcalc/releases/latest).
+1. Download [bestcalc-1.1.0.apk](https://github.com/Altarnik88/bestcalc/releases/download/v1.0.0/bestcalc-1.1.0.apk) from the [latest release](https://github.com/Altarnik88/bestcalc/releases/latest).
 2. Open the file on the phone. Android asks to allow installs from your browser or file manager. Allow it for this one install.
 3. Needs Android 8.0 or newer.
 
 Check the file before you install it:
 
 ```bash
-sha256sum bestcalc-1.0.0.apk
-# 921f274843c012b4e10d8281a3690ec4a4a76f65ac3ed511cc39cbe3059319bd
+sha256sum bestcalc-1.1.0.apk
+# 20e26a5452f52966715765cd6df8833cc5a119cb3cf1c372b0d4c7cb6355a35b
 ```
 
 The APK is signed with the author's key (certificate SHA-256 `14d949adcdd6b1f3f362b7a983b74965b98e3bd8c4a67ec2e717c09aac3df80f`).
 
 ## Screenshots
 
-Screenshots show the current design (the «Линейка» look) built from `main` and running in an Android 14 emulator. Release v1.0.0 still has the previous look; the next release ships this one.
+Screenshots show the current design (the «Линейка» look) built from `main` and running in an Android 14 emulator. Release v1.1.0 ships this look; v1.0.0 has the previous one.
 
 | Expression and live result | Function deck | History |
 | --- | --- | --- |
