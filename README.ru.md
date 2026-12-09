@@ -26,7 +26,7 @@ BestCalc сделан для случая, с которым обычный ка
 
 ## Скачать
 
-1. Скачайте [bestcalc-1.1.0.apk](https://github.com/Altarnik88/bestcalc/releases/download/v1.0.0/bestcalc-1.1.0.apk) со страницы [последнего релиза](https://github.com/Altarnik88/bestcalc/releases/latest).
+1. Скачайте [bestcalc-1.1.0.apk](https://github.com/Altarnik88/bestcalc/releases/download/v1.1.0/bestcalc-1.1.0.apk) со страницы [последнего релиза](https://github.com/Altarnik88/bestcalc/releases/latest).
 2. Откройте файл на телефоне. Android попросит разрешить установку из браузера или файлового менеджера. Разрешите на время этой установки.
 3. Нужен Android 8.0 или новее.
 

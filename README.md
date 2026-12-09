@@ -26,7 +26,7 @@ The interface is in Russian. The app is called «Калькулятор» on the
 
 ## Download
 
-1. Download [bestcalc-1.1.0.apk](https://github.com/Altarnik88/bestcalc/releases/download/v1.0.0/bestcalc-1.1.0.apk) from the [latest release](https://github.com/Altarnik88/bestcalc/releases/latest).
+1. Download [bestcalc-1.1.0.apk](https://github.com/Altarnik88/bestcalc/releases/download/v1.1.0/bestcalc-1.1.0.apk) from the [latest release](https://github.com/Altarnik88/bestcalc/releases/latest).
 2. Open the file on the phone. Android asks to allow installs from your browser or file manager. Allow it for this one install.
 3. Needs Android 8.0 or newer.
 
