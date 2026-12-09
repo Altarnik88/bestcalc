@@ -29,7 +29,7 @@ fun CommentEditorDialog(
     LaunchedEffect(Unit) { keyboard?.show() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         title = { Text(stringResource(R.string.comment_title)) },
         text = {
             OutlinedTextField(

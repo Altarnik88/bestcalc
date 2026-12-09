@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
@@ -53,7 +57,7 @@ fun CalculatorScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var lastAnchor by rememberSaveable { mutableStateOf(FunctionPanelAnchor.End) }
-    var panel by remember { mutableStateOf<FunctionPanelAnchor?>(null) }
+    var panel by rememberSaveable { mutableStateOf<FunctionPanelAnchor?>(null) }
     var historySheet by remember { mutableStateOf(false) }
     var commentFor by remember { mutableStateOf<HistoryEntry?>(null) }
     var deleteFor by remember { mutableStateOf<HistoryEntry?>(null) }
@@ -214,13 +218,34 @@ fun CalculatorScreen(
                     onDismiss = onDismissHistory,
                 )
             }
+            val landscapePhone = !tablet && maxWidth > maxHeight
             SnackbarHost(
                 hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = if (tablet) TabletKeypadHeight else PhoneKeypadHeight),
-            )
+                modifier = if (landscapePhone) {
+                    // Keys fill the right half in landscape: show the snackbar over the display.
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth(0.5f)
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(bottom = 72.dp)
+                } else {
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(
+                            bottom = if (tablet) TabletKeypadHeight else PhoneKeypadHeight +
+                                if (panel != null) FunctionDeckHeight else 0.dp,
+                        )
+                },
+            ) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                    actionColor = MaterialTheme.colorScheme.inversePrimary,
+                    shape = RoundedCornerShape(14.dp),
+                )
+            }
         }
     }
 

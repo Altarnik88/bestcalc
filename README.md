@@ -12,7 +12,7 @@
 [Download](#download) · [Features](#features) · [Build from source](#build-from-source) · [How it works](#how-it-works) · English · [Русский](README.ru.md)
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Altarnik88/bestcalc?color=1ED760)](https://github.com/Altarnik88/bestcalc/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Altarnik88/bestcalc?color=FFC93C)](https://github.com/Altarnik88/bestcalc/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84.svg)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF.svg)](build.gradle.kts)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg)](app/build.gradle.kts)
@@ -41,24 +41,24 @@ The APK is signed with the author's key (certificate SHA-256 `14d949adcdd6b1f3f3
 
 ## Screenshots
 
-All screenshots come from the release APK running in an Android 14 emulator.
+Screenshots show the current design (the «Линейка» look) built from `main` and running in an Android 14 emulator. Release v1.0.0 still has the previous look; the next release ships this one.
 
-| Expression and live result | Function panel | History |
+| Expression and live result | Function deck | History |
 | --- | --- | --- |
-| <img src="docs/assets/main-dark.png" alt="Expression with live result and the history block above the display" width="220"> | <img src="docs/assets/functions-dark.png" alt="Function panel: sin, cos, tan, asn, acs, atn, ln, lg, root, pi, e, factorial" width="220"> | <img src="docs/assets/history-dark.png" alt="History grouped by day with a comment on one entry" width="220"> |
+| <img src="docs/assets/main-dark.png" alt="Expression with live result and the history block above the display" width="220"> | <img src="docs/assets/functions-dark.png" alt="Function panel: sin, cos, tan, asin, acos, atan, ln, lg, root, pi, e, factorial" width="220"> | <img src="docs/assets/history-dark.png" alt="History grouped by day with a comment on one entry" width="220"> |
 
 Light theme:
 
-| Expression | History | Settings |
+| Expression | Function deck | Settings |
 | --- | --- | --- |
-| <img src="docs/assets/main-light.png" alt="Light theme, expression screen" width="220"> | <img src="docs/assets/history-light.png" alt="Light theme, history" width="220"> | <img src="docs/assets/settings-light.png" alt="Light theme, settings" width="220"> |
+| <img src="docs/assets/main-light.png" alt="Light theme, expression screen" width="220"> | <img src="docs/assets/functions-light.png" alt="Light theme, function deck" width="220"> | <img src="docs/assets/settings-light.png" alt="Light theme, settings" width="220"> |
 
 ## Features
 
 - **One long formula instead of one number at a time.** Up to 4096 characters. The result updates while you type, and `=` saves the calculation to the history.
 - **Cursor anywhere in the formula.** Fix a number in the middle without retyping the rest.
 - **Percent that means what people mean.** See the table below.
-- **Scientific functions.** `sin cos tan asn acs atn ln lg √ π e !` and the power `^`. The angle unit chip cycles RAD, DEG and GRAD.
+- **Scientific functions.** Tap `f(x)` or swipe in from the keypad edge: a two-row deck unfolds above the keys and pushes the display up, so digits stay reachable. `sin cos tan asin acos atan ln lg √ π e !` and the power `^`. The angle unit chip cycles RAD, DEG and GRAD.
 - **History.** Grouped as Today, Yesterday and by date. Add a comment of up to 200 characters, copy an entry, put its expression or result back on the display, delete one entry or clear all. The last 500 entries are kept.
 - **Settings.** Rounding (default 6 decimals), vibration strength, the live result field on or off, the history block above the display on or off, theme (system, dark, light), keep the screen on.
 - **Offline, no ads, no purchases.** The app has no internet permission, only vibration. Backup and device transfer are switched off, so history stays on the phone.
@@ -114,6 +114,12 @@ A signed release build needs your own key. Copy `keystore/keystore.properties.ex
 
 - The interface is Russian only.
 - Phones only for now. There is no unit converter, graphing or cloud sync.
+
+## Design
+
+The look is called «Линейка» (slide rule). The caret is a red hairline like the cursor glass of a slide rule, the expression sits on a fine scale, the equals key is signal yellow and operators are coral. Keys are large rounded slabs with a lip that sinks on press. Dark theme is night ink, light theme is warm paper. The launcher icon is an equals sign built from a slide rule: a fixed bar, a sliding bar with ticks and the red cursor.
+
+Type: IBM Plex Sans (condensed-width instance, with Cyrillic) for the interface and IBM Plex Mono for the expression, both under the SIL Open Font License 1.1 ([docs/fonts/OFL-IBM-Plex.txt](docs/fonts/OFL-IBM-Plex.txt)).
 
 ## License
 

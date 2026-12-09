@@ -19,8 +19,7 @@ import com.altarnik88.calculator.data.ThemeMode
 import com.altarnik88.calculator.ui.calculator.CalculatorViewModel
 import com.altarnik88.calculator.ui.navigation.CalculatorNavHost
 import com.altarnik88.calculator.ui.theme.CalculatorTheme
-import com.altarnik88.calculator.ui.theme.StageDark
-import com.altarnik88.calculator.ui.theme.StageLight
+import com.altarnik88.calculator.ui.theme.stageColor
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +52,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun applyEdgeToEdge(dark: Boolean) {
-        val color = if (dark) StageDark.toArgb() else StageLight.toArgb()
+        val color = stageColor(dark).toArgb()
         val status = if (dark) {
             SystemBarStyle.dark(color)
         } else {

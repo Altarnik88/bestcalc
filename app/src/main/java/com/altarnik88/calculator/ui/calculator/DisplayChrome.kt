@@ -6,6 +6,6 @@ internal fun expressionCaretVisible(expression: String, focused: Boolean): Boole
 internal fun idleResultTitle(result: String, expression: String = ""): String =
     when {
         result.isNotEmpty() -> result
-        expression.isBlank() -> "—"
+        expression.isBlank() -> "0"
         else -> ""
     }

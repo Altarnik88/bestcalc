@@ -48,10 +48,11 @@ import kotlinx.coroutines.delay
 @Composable
 fun SettingsSectionHeader(title: String) {
     Text(
-        text = title,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+        text = title.uppercase(),
+        modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 24.dp, bottom = 6.dp),
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = com.altarnik88.calculator.ui.theme.LocalCalcPalette.current.accent,
+        letterSpacing = androidx.compose.ui.unit.TextUnit(1.5f, androidx.compose.ui.unit.TextUnitType.Sp),
     )
 }
 
@@ -115,6 +116,10 @@ fun VibrationSliderRow(value: Int, onChange: (Int) -> Unit) {
                 if (n != value) onChangeState.value(n)
             },
             valueRange = 0f..100f,
+            colors = androidx.compose.material3.SliderDefaults.colors(
+                inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant,
+                inactiveTickColor = MaterialTheme.colorScheme.outline,
+            ),
             modifier = Modifier.padding(start = 40.dp),
         )
     }
@@ -197,7 +202,7 @@ private fun RoundingDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         title = { Text(stringResource(R.string.settings_rounding_dialog_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -245,7 +250,7 @@ private fun ThemeDialog(
     )
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         title = { Text(stringResource(R.string.settings_theme)) },
         text = {
             Column {
@@ -339,7 +344,9 @@ private fun RowIcon(icon: ImageVector?, iconText: String?) {
         Text(
             text = iconText,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp,
+            fontSize = 13.sp,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.width(24.dp),
         )
     }

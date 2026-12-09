@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26])
-class NowPlayingChromeTest {
+class DisplayChromeTest {
     @Test
     fun idleEmptyExpressionHidesCaret() {
         assertFalse(expressionCaretVisible(expression = "", focused = false))
@@ -30,10 +30,10 @@ class NowPlayingChromeTest {
     }
 
     @Test
-    fun idleResultTitleIsEmDash() {
-        assertEquals("—", idleResultTitle(""))
-        assertEquals("—", idleResultTitle("", ""))
-        assertFalse(idleResultTitle("") == "0")
+    fun idleResultTitleIsMutedZero() {
+        // Empty display shows a placeholder "0" drawn in the muted colour (no long dash).
+        assertEquals("0", idleResultTitle(""))
+        assertEquals("0", idleResultTitle("", ""))
     }
 
     @Test
@@ -41,7 +41,6 @@ class NowPlayingChromeTest {
         assertEquals("", idleResultTitle("", "1+"))
         assertEquals("", idleResultTitle("", "sin("))
         assertFalse(idleResultTitle("", "1+") == "0")
-        assertFalse(idleResultTitle("", "1+") == "—")
     }
 
     @Test
@@ -51,10 +50,8 @@ class NowPlayingChromeTest {
     }
 
     @Test
-    fun emptyResultWellUsesEmDashNotZero() {
-        assertEquals("—", idleResultTitle(""))
-        assertTrue(idleResultTitle("").contains("—"))
-        assertFalse(idleResultTitle("") == "0")
+    fun emptyResultWellHasNoLongDash() {
+        assertFalse(idleResultTitle("").contains("—"))
     }
 
     @Test

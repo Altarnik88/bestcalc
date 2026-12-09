@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -28,16 +29,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +50,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.altarnik88.calculator.R
+import com.altarnik88.calculator.ui.theme.LocalCalcPalette
+import com.altarnik88.calculator.ui.theme.PlexMono
 import kotlin.math.roundToInt
 
 @Composable
@@ -57,13 +64,21 @@ fun ExpressionField(
     hideSoftwareKeyboard: Boolean = true,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
-    val primary = MaterialTheme.colorScheme.primary
-    val style = MaterialTheme.typography.headlineSmall.copy(
+    val palette = LocalCalcPalette.current
+    val cursorColor = palette.cursor
+    val tickColor = palette.tick
+    val style = TextStyle(
+        fontFamily = PlexMono,
         color = MaterialTheme.colorScheme.onBackground,
         textAlign = TextAlign.End,
-        fontSize = 22.sp,
+        fontSize = 24.sp,
     )
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    // Where the inner text sits inside the field: the decoration box right-aligns it,
+    // so cursor rects from the layout must be shifted by this offset (root cause of the
+    // old caret drift, which guessed the shift from widths).
+    var innerX by remember { mutableFloatStateOf(0f) }
+    var innerY by remember { mutableFloatStateOf(0f) }
     var focused by rememberSaveable { mutableStateOf(false) }
     val safeCaret = caret.coerceIn(0, expression.length)
     val value = TextFieldValue(text = expression, selection = TextRange(safeCaret))
@@ -79,7 +94,8 @@ fun ExpressionField(
     val caretState = rememberUpdatedState(safeCaret)
     val hideKeyboardState = rememberUpdatedState(hideSoftwareKeyboard)
 
-    LaunchedEffect(hideSoftwareKeyboard, expression, caret) {
+    // Hide the IME once, not on every key press (each hide() is a binder call).
+    LaunchedEffect(hideSoftwareKeyboard, focused) {
         if (hideSoftwareKeyboard) keyboard?.hide()
     }
     LaunchedEffect(expression) {
@@ -89,7 +105,20 @@ fun ExpressionField(
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
+            .drawBehind {
+                val step = 6.dp.toPx()
+                val y = size.height
+                var x = size.width
+                var i = 0
+                while (x >= 0f) {
+                    val h = if (i % 5 == 0) 7.dp.toPx() else 3.dp.toPx()
+                    drawLine(tickColor, Offset(x, y - h), Offset(x, y), strokeWidth = 1.dp.toPx())
+                    x -= step
+                    i++
+                }
+            }
+            .padding(bottom = 10.dp)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onLongPress = { onPasteState.value() },
@@ -97,17 +126,16 @@ fun ExpressionField(
                 )
             },
     ) {
+        val viewW = with(density) { maxWidth.toPx() }
         if (expression.isEmpty()) {
             Text(
                 text = hint,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    textAlign = TextAlign.End,
-                ),
+                style = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.End),
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.CenterEnd)
-                    .padding(end = if (showCaret) 8.dp else 0.dp),
+                    .padding(end = if (showCaret) 10.dp else 0.dp),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 softWrap = true,
@@ -117,16 +145,20 @@ fun ExpressionField(
                     Modifier
                         .align(Alignment.CenterEnd)
                         .width(2.dp)
-                        .height(22.dp)
-                        .background(primary),
+                        .height(28.dp)
+                        .background(cursorColor),
                 )
             }
         } else {
             val minW = maxWidth
             val cursorRect = cursorRectOrNull(layout, expression, safeCaret)
-            val alignShiftPx = with(density) { maxWidth.toPx() } -
-                (layout?.size?.width?.toFloat() ?: with(density) { maxWidth.toPx() })
-            val caretX = (cursorRect?.left ?: 0f) + alignShiftPx.coerceAtLeast(0f)
+            val caretX = caretXInField(cursorRect, innerX)
+            LaunchedEffect(caretX, layout) {
+                val lay = layout ?: return@LaunchedEffect
+                val contentW = maxOf(viewW, innerX + lay.size.width)
+                val target = scrollToShowCaret(caretX, contentW, viewW, scroll.value.toFloat(), with(density) { 24.dp.toPx() })
+                if (target != scroll.value) scroll.scrollTo(target)
+            }
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -152,7 +184,13 @@ fun ExpressionField(
                                 .heightIn(min = 48.dp),
                             contentAlignment = Alignment.CenterEnd,
                         ) {
-                            inner()
+                            Box(
+                                Modifier.onPlaced {
+                                    val p = it.positionInParent()
+                                    innerX = p.x
+                                    innerY = p.y
+                                },
+                            ) { inner() }
                         }
                     },
                     modifier = Modifier.widthIn(min = minW),
@@ -161,9 +199,10 @@ fun ExpressionField(
                     Box(
                         Modifier
                             .offset {
+                                val half = hit.toPx() / 2f
                                 IntOffset(
-                                    (caretX - with(density) { hit.toPx() } / 2f).roundToInt(),
-                                    (cursorRect.center.y - with(density) { hit.toPx() } / 2f).roundToInt(),
+                                    (caretX - half).roundToInt(),
+                                    (innerY + cursorRect.center.y - half).roundToInt(),
                                 )
                             }
                             .size(hit)
@@ -186,7 +225,6 @@ fun ExpressionField(
                                     if (text != expr) return@detectDragGestures
                                     originX += dragAmount.x
                                     val caretForY = caretState.value.coerceIn(0, text.length)
-                                    if (caretForY !in 0..text.length) return@detectDragGestures
                                     val yRect = lay.getCursorRect(caretForY)
                                     val pos = lay.getOffsetForPosition(
                                         Offset(originX, yRect.top + yRect.height / 2f),
@@ -199,8 +237,8 @@ fun ExpressionField(
                         Box(
                             Modifier
                                 .width(2.dp)
-                                .height(22.dp)
-                                .background(primary),
+                                .height(30.dp)
+                                .background(cursorColor),
                         )
                     }
                 }
@@ -219,4 +257,24 @@ internal fun cursorRectOrNull(
     if (text != expression) return null
     if (caret !in 0..text.length) return null
     return lay.getCursorRect(caret)
+}
+
+/** Caret x inside the scrolling content: the layout's cursor x plus where the text box was placed. */
+internal fun caretXInField(cursorRect: Rect?, innerX: Float): Float =
+    (cursorRect?.left ?: 0f) + innerX
+
+/**
+ * Scroll value (reverse scrolling: 0 shows the end) that keeps [caretX] at least [pad]
+ * away from the visible edges. Returns the current value when the caret is already visible.
+ */
+internal fun scrollToShowCaret(caretX: Float, contentW: Float, viewW: Float, current: Float, pad: Float): Int {
+    val max = (contentW - viewW).coerceAtLeast(0f)
+    val left = contentW - viewW - current
+    val right = contentW - current
+    val next = when {
+        caretX < left + pad -> contentW - viewW - (caretX - pad)
+        caretX > right - pad -> contentW - (caretX + pad)
+        else -> current
+    }
+    return next.coerceIn(0f, max).roundToInt()
 }
